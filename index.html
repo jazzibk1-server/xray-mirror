@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>X-Ray Mirror</title>
+<meta name="theme-color" content="#05090d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: dark; --ink: #dff3ff; --line: #1d3442; --glow: #6fd3ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05090d; color: var(--ink);
+    font: 14px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; }
+  #stage.mirror { transform: scaleX(-1); }
+  #stage > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #dim { background: #000810; pointer-events: none; }
+  #status { position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%); margin: 0;
+    padding: 10px 16px; background: #05090dcc; border: 1px solid var(--line); border-radius: 8px; text-align: center; max-width: 90vw; }
+  #bar { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 10px; display: flex; gap: 8px; }
+  button { font: inherit; color: var(--ink); background: #0b1720d9; border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 13px; min-height: 40px; cursor: pointer; }
+  button:hover { border-color: var(--glow); }
+  :focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+  #panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 46vh; overflow-y: auto;
+    padding: 12px 14px max(12px, env(safe-area-inset-bottom)); background: #05090de6; border-top: 1px solid var(--line); }
+  #groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 26px; max-width: 1100px; margin: 0 auto; }
+  #panel[hidden] { display: none; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--glow); }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; }
+  label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  label.slide > span { flex: 0 0 7.5em; }
+  input[type=range] { flex: 1; min-width: 0; accent-color: var(--glow); }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--glow); }
+  #credit { max-width: 1100px; margin: 6px auto 0; font-size: 11px; opacity: .65; }
+</style>
+</head>
+<body>
+<div id="stage" class="mirror">
+  <video id="video" playsinline muted></video>
+  <img id="photo" alt="" hidden>
+  <div id="dim"></div>
+  <canvas id="overlay" aria-label="Live anatomy overlay"></canvas>
+</div>
+<p id="status" role="status">Loading…</p>
+
+<div id="bar">
+  <button id="snap">Snapshot</button>
+  <button id="flip">Flip camera</button>
+  <button id="toggle" aria-expanded="true" aria-controls="panel">Controls</button>
+</div>
+
+<form id="panel" onsubmit="return false">
+  <div id="groups">
+  <fieldset>
+    <legend>Show</legend>
+    <div class="checks">
+      <label><input type="checkbox" data-key="skull"> Skull</label>
+      <label><input type="checkbox" data-key="brain"> Brain</label>
+      <label><input type="checkbox" data-key="muscle"> Face muscles</label>
+      <label><input type="checkbox" data-key="chest"> Chest and spine</label>
+      <label><input type="checkbox" data-key="arms"> Arms</label>
+      <label><input type="checkbox" data-key="legs"> Legs</label>
+      <label><input type="checkbox" data-key="hands"> Hands</label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>See-through</legend>
+    <label class="slide"><span>Bones</span><input type="range" min="0" max="1" step="0.05" data-key="boneOpacity"></label>
+    <label class="slide"><span>Brain</span><input type="range" min="0" max="1" step="0.05" data-key="brainOpacity"></label>
+    <label class="slide"><span>Muscles</span><input type="range" min="0" max="1" step="0.05" data-key="muscleOpacity"></label>
+    <label class="slide"><span>Darken video</span><input type="range" min="0" max="0.9" step="0.05" data-key="dim"></label>
+  </fieldset>
+  <fieldset>
+    <legend>Fine-tune the fit</legend>
+    <label class="slide"><span>Head width</span><input type="range" min="0.8" max="1.25" step="0.01" data-key="headW"></label>
+    <label class="slide"><span>Head height</span><input type="range" min="0.8" max="1.25" step="0.01" data-key="headH"></label>
+    <label class="slide"><span>Head depth</span><input type="range" min="0.8" max="1.25" step="0.01" data-key="headD"></label>
+    <label class="slide"><span>Chest width</span><input type="range" min="0.8" max="1.25" step="0.01" data-key="bodyW"></label>
+    <button id="reset" type="button">Reset everything</button>
+  </fieldset>
+  </div>
+  <p id="credit"></p>
+</form>
+<script type="module" src="app.js"></script>
+</body>
+</html>

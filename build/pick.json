@@ -1,0 +1,1492 @@
+{
+ "skull": [
+  {
+   "id": "FMA52735",
+   "name": "occipital bone"
+  },
+  {
+   "id": "FMA52734",
+   "name": "frontal bone"
+  },
+  {
+   "id": "FMA52736",
+   "name": "sphenoid bone"
+  },
+  {
+   "id": "FMA52740",
+   "name": "ethmoid"
+  },
+  {
+   "id": "FMA9710",
+   "name": "vomer"
+  },
+  {
+   "id": "FMA52738",
+   "name": "right temporal bone"
+  },
+  {
+   "id": "FMA52739",
+   "name": "left temporal bone"
+  },
+  {
+   "id": "FMA52788",
+   "name": "right parietal bone"
+  },
+  {
+   "id": "FMA52789",
+   "name": "left parietal bone"
+  },
+  {
+   "id": "FMA52892",
+   "name": "right zygomatic bone"
+  },
+  {
+   "id": "FMA52893",
+   "name": "left zygomatic bone"
+  },
+  {
+   "id": "FMA53645",
+   "name": "right lacrimal bone"
+  },
+  {
+   "id": "FMA53646",
+   "name": "left lacrimal bone"
+  },
+  {
+   "id": "FMA53647",
+   "name": "right nasal bone"
+  },
+  {
+   "id": "FMA53648",
+   "name": "left nasal bone"
+  },
+  {
+   "id": "FMA53649",
+   "name": "right maxilla"
+  },
+  {
+   "id": "FMA53650",
+   "name": "left maxilla"
+  },
+  {
+   "id": "FMA53655",
+   "name": "right palatine bone"
+  },
+  {
+   "id": "FMA53656",
+   "name": "left palatine bone"
+  },
+  {
+   "id": "FMA54737",
+   "name": "right inferior nasal concha"
+  },
+  {
+   "id": "FMA54738",
+   "name": "left inferior nasal concha"
+  },
+  {
+   "id": "FMA55680",
+   "name": "right upper lateral secondary incisor tooth"
+  },
+  {
+   "id": "FMA55681",
+   "name": "right upper central secondary incisor tooth"
+  },
+  {
+   "id": "FMA55682",
+   "name": "left upper central secondary incisor tooth"
+  },
+  {
+   "id": "FMA55683",
+   "name": "left upper lateral secondary incisor tooth"
+  },
+  {
+   "id": "FMA55688",
+   "name": "right upper second secondary premolar tooth"
+  },
+  {
+   "id": "FMA55689",
+   "name": "right upper first secondary premolar tooth"
+  },
+  {
+   "id": "FMA55690",
+   "name": "left upper first secondary premolar tooth"
+  },
+  {
+   "id": "FMA55691",
+   "name": "left upper second secondary premolar tooth"
+  },
+  {
+   "id": "FMA55697",
+   "name": "right upper second secondary molar tooth"
+  },
+  {
+   "id": "FMA55698",
+   "name": "right upper first secondary molar tooth"
+  },
+  {
+   "id": "FMA55699",
+   "name": "left upper first secondary molar tooth"
+  },
+  {
+   "id": "FMA55700",
+   "name": "left upper second secondary molar tooth"
+  },
+  {
+   "id": "FMA55798",
+   "name": "right upper secondary canine tooth"
+  },
+  {
+   "id": "FMA55799",
+   "name": "left upper secondary canine tooth"
+  }
+ ],
+ "jaw": [
+  {
+   "id": "FMA52748",
+   "name": "mandible"
+  },
+  {
+   "id": "FMA55686",
+   "name": "right lower secondary canine tooth"
+  },
+  {
+   "id": "FMA55687",
+   "name": "left lower secondary canine tooth"
+  },
+  {
+   "id": "FMA55692",
+   "name": "left lower second secondary premolar tooth"
+  },
+  {
+   "id": "FMA55693",
+   "name": "left lower first secondary premolar tooth"
+  },
+  {
+   "id": "FMA55694",
+   "name": "right lower first secondary premolar tooth"
+  },
+  {
+   "id": "FMA55695",
+   "name": "right lower second secondary premolar tooth"
+  },
+  {
+   "id": "FMA55703",
+   "name": "left lower second secondary molar tooth"
+  },
+  {
+   "id": "FMA55704",
+   "name": "left lower first secondary molar tooth"
+  },
+  {
+   "id": "FMA55705",
+   "name": "right lower first secondary molar tooth"
+  },
+  {
+   "id": "FMA55706",
+   "name": "right lower second secondary molar tooth"
+  },
+  {
+   "id": "FMA57140",
+   "name": "right lower lateral secondary incisor tooth"
+  },
+  {
+   "id": "FMA57141",
+   "name": "left lower lateral secondary incisor tooth"
+  },
+  {
+   "id": "FMA57142",
+   "name": "right lower central secondary incisor tooth"
+  },
+  {
+   "id": "FMA57143",
+   "name": "left lower central secondary incisor tooth"
+  }
+ ],
+ "neck": [
+  {
+   "id": "FMA12519",
+   "name": "atlas"
+  },
+  {
+   "id": "FMA12520",
+   "name": "axis"
+  },
+  {
+   "id": "FMA12525",
+   "name": "seventh cervical vertebra"
+  },
+  {
+   "id": "FMA12521",
+   "name": "third cervical vertebra"
+  },
+  {
+   "id": "FMA12522",
+   "name": "fourth cervical vertebra"
+  },
+  {
+   "id": "FMA12523",
+   "name": "fifth cervical vertebra"
+  },
+  {
+   "id": "FMA12524",
+   "name": "sixth cervical vertebra"
+  },
+  {
+   "id": "FMA13896",
+   "name": "intervertebral disk of third cervical vertebra"
+  },
+  {
+   "id": "FMA13897",
+   "name": "intervertebral disk of fourth cervical vertebra"
+  },
+  {
+   "id": "FMA13898",
+   "name": "intervertebral disk of fifth cervical vertebra"
+  },
+  {
+   "id": "FMA13899",
+   "name": "intervertebral disk of sixth cervical vertebra"
+  },
+  {
+   "id": "FMA13900",
+   "name": "intervertebral disk of seventh cervical vertebra"
+  },
+  {
+   "id": "FMA25058",
+   "name": "intervertebral disk of axis"
+  }
+ ],
+ "pelvis": [
+  {
+   "id": "FMA16202",
+   "name": "sacrum"
+  },
+  {
+   "id": "FMA13072",
+   "name": "first lumbar vertebra"
+  },
+  {
+   "id": "FMA13073",
+   "name": "second lumbar vertebra"
+  },
+  {
+   "id": "FMA13074",
+   "name": "third lumbar vertebra"
+  },
+  {
+   "id": "FMA13075",
+   "name": "fourth lumbar vertebra"
+  },
+  {
+   "id": "FMA13076",
+   "name": "fifth lumbar vertebra"
+  },
+  {
+   "id": "FMA16033",
+   "name": "intervertebral disk of first lumbar vertebra"
+  },
+  {
+   "id": "FMA16034",
+   "name": "intervertebral disk of second lumbar vertebra"
+  },
+  {
+   "id": "FMA16035",
+   "name": "intervertebral disk of third lumbar vertebra"
+  },
+  {
+   "id": "FMA16036",
+   "name": "intervertebral disk of fourth lumbar vertebra"
+  },
+  {
+   "id": "FMA16037",
+   "name": "intervertebral disk of fifth lumbar vertebra"
+  },
+  {
+   "id": "FMA16586",
+   "name": "right hip bone"
+  },
+  {
+   "id": "FMA16587",
+   "name": "left hip bone"
+  }
+ ],
+ "ribcage": [
+  {
+   "id": "FMA7486",
+   "name": "manubrium"
+  },
+  {
+   "id": "FMA7487",
+   "name": "body of sternum"
+  },
+  {
+   "id": "FMA7488",
+   "name": "xiphoid process"
+  },
+  {
+   "id": "BP24",
+   "name": "left costal cartilage"
+  },
+  {
+   "id": "BP28",
+   "name": "right costal cartilage"
+  },
+  {
+   "id": "FMA10014",
+   "name": "ninth thoracic vertebra"
+  },
+  {
+   "id": "FMA10037",
+   "name": "tenth thoracic vertebra"
+  },
+  {
+   "id": "FMA10059",
+   "name": "eleventh thoracic vertebra"
+  },
+  {
+   "id": "FMA10081",
+   "name": "twelfth thoracic vertebra"
+  },
+  {
+   "id": "FMA10458",
+   "name": "intervertebral disk of first thoracic vertebra"
+  },
+  {
+   "id": "FMA13322",
+   "name": "right clavicle"
+  },
+  {
+   "id": "FMA13323",
+   "name": "left clavicle"
+  },
+  {
+   "id": "FMA13395",
+   "name": "right scapula"
+  },
+  {
+   "id": "FMA13396",
+   "name": "left scapula"
+  },
+  {
+   "id": "FMA13495",
+   "name": "intervertebral disk of second thoracic vertebra"
+  },
+  {
+   "id": "FMA13500",
+   "name": "intervertebral disk of third thoracic vertebra"
+  },
+  {
+   "id": "FMA13501",
+   "name": "intervertebral disk of fourth thoracic vertebra"
+  },
+  {
+   "id": "FMA13502",
+   "name": "intervertebral disk of fifth thoracic vertebra"
+  },
+  {
+   "id": "FMA13503",
+   "name": "intervertebral disk of sixth thoracic vertebra"
+  },
+  {
+   "id": "FMA13504",
+   "name": "intervertebral disk of seventh thoracic vertebra"
+  },
+  {
+   "id": "FMA13505",
+   "name": "intervertebral disk of eighth thoracic vertebra"
+  },
+  {
+   "id": "FMA13506",
+   "name": "intervertebral disk of ninth thoracic vertebra"
+  },
+  {
+   "id": "FMA13507",
+   "name": "intervertebral disk of tenth thoracic vertebra"
+  },
+  {
+   "id": "FMA13508",
+   "name": "intervertebral disk of eleventh thoracic vertebra"
+  },
+  {
+   "id": "FMA13509",
+   "name": "intervertebral disk of twelfth thoracic vertebra"
+  },
+  {
+   "id": "FMA7857",
+   "name": "right first rib"
+  },
+  {
+   "id": "FMA7875",
+   "name": "right first costal cartilage"
+  },
+  {
+   "id": "FMA7882",
+   "name": "right second rib"
+  },
+  {
+   "id": "FMA7886",
+   "name": "right second costal cartilage"
+  },
+  {
+   "id": "FMA7909",
+   "name": "right third rib"
+  },
+  {
+   "id": "FMA7913",
+   "name": "right third costal cartilage"
+  },
+  {
+   "id": "FMA7957",
+   "name": "right fourth rib"
+  },
+  {
+   "id": "FMA7976",
+   "name": "right fourth costal cartilage"
+  },
+  {
+   "id": "FMA7987",
+   "name": "left first rib"
+  },
+  {
+   "id": "FMA8005",
+   "name": "left first costal cartilage"
+  },
+  {
+   "id": "FMA8012",
+   "name": "left second rib"
+  },
+  {
+   "id": "FMA8031",
+   "name": "left second costal cartilage"
+  },
+  {
+   "id": "FMA8039",
+   "name": "left third rib"
+  },
+  {
+   "id": "FMA8058",
+   "name": "left third costal cartilage"
+  },
+  {
+   "id": "FMA8066",
+   "name": "right fifth rib"
+  },
+  {
+   "id": "FMA8070",
+   "name": "right fifth costal cartilage"
+  },
+  {
+   "id": "FMA8093",
+   "name": "left fifth rib"
+  },
+  {
+   "id": "FMA8112",
+   "name": "left fifth costal cartilage"
+  },
+  {
+   "id": "FMA8148",
+   "name": "left fourth rib"
+  },
+  {
+   "id": "FMA8167",
+   "name": "left fourth costal cartilage"
+  },
+  {
+   "id": "FMA8175",
+   "name": "right sixth rib"
+  },
+  {
+   "id": "FMA8194",
+   "name": "right sixth costal cartilage"
+  },
+  {
+   "id": "FMA8202",
+   "name": "left sixth rib"
+  },
+  {
+   "id": "FMA8221",
+   "name": "left sixth costal cartilage"
+  },
+  {
+   "id": "FMA8229",
+   "name": "right seventh rib"
+  },
+  {
+   "id": "FMA8248",
+   "name": "right seventh costal cartilage"
+  },
+  {
+   "id": "FMA8256",
+   "name": "left seventh rib"
+  },
+  {
+   "id": "FMA8275",
+   "name": "left seventh costal cartilage"
+  },
+  {
+   "id": "FMA8283",
+   "name": "right eighth rib"
+  },
+  {
+   "id": "FMA8310",
+   "name": "left eighth rib"
+  },
+  {
+   "id": "FMA8364",
+   "name": "right ninth rib"
+  },
+  {
+   "id": "FMA8391",
+   "name": "left ninth rib"
+  },
+  {
+   "id": "FMA8445",
+   "name": "right tenth rib"
+  },
+  {
+   "id": "FMA8472",
+   "name": "left tenth rib"
+  },
+  {
+   "id": "FMA8531",
+   "name": "right eleventh rib"
+  },
+  {
+   "id": "FMA8532",
+   "name": "left eleventh rib"
+  },
+  {
+   "id": "FMA8533",
+   "name": "right twelfth rib"
+  },
+  {
+   "id": "FMA8534",
+   "name": "left twelfth rib"
+  },
+  {
+   "id": "FMA9165",
+   "name": "first thoracic vertebra"
+  },
+  {
+   "id": "FMA9187",
+   "name": "second thoracic vertebra"
+  },
+  {
+   "id": "FMA9209",
+   "name": "third thoracic vertebra"
+  },
+  {
+   "id": "FMA9248",
+   "name": "fourth thoracic vertebra"
+  },
+  {
+   "id": "FMA9922",
+   "name": "fifth thoracic vertebra"
+  },
+  {
+   "id": "FMA9945",
+   "name": "sixth thoracic vertebra"
+  },
+  {
+   "id": "FMA9968",
+   "name": "seventh thoracic vertebra"
+  },
+  {
+   "id": "FMA9991",
+   "name": "eighth thoracic vertebra"
+  }
+ ],
+ "muscle": [
+  {
+   "id": "FMA46841",
+   "name": "orbicularis oris"
+  },
+  {
+   "id": "FMA46759",
+   "name": "right frontalis"
+  },
+  {
+   "id": "FMA46760",
+   "name": "left frontalis"
+  },
+  {
+   "id": "FMA46782",
+   "name": "orbital part of right orbicularis oculi"
+  },
+  {
+   "id": "FMA46783",
+   "name": "orbital part of left orbicularis oculi"
+  },
+  {
+   "id": "FMA46785",
+   "name": "palpebral part of right orbicularis oculi"
+  },
+  {
+   "id": "FMA46786",
+   "name": "palpebral part of left orbicularis oculi"
+  },
+  {
+   "id": "FMA46796",
+   "name": "right corrugator supercilii"
+  },
+  {
+   "id": "FMA46797",
+   "name": "left corrugator supercilii"
+  },
+  {
+   "id": "FMA46803",
+   "name": "right levator labii superioris alaeque nasi"
+  },
+  {
+   "id": "FMA46804",
+   "name": "left levator labii superioris alaeque nasi"
+  },
+  {
+   "id": "FMA46806",
+   "name": "right levator labii superioris"
+  },
+  {
+   "id": "FMA46807",
+   "name": "left levator labii superioris"
+  },
+  {
+   "id": "FMA46812",
+   "name": "right zygomaticus major"
+  },
+  {
+   "id": "FMA46813",
+   "name": "left zygomaticus major"
+  },
+  {
+   "id": "FMA46814",
+   "name": "right zygomaticus minor"
+  },
+  {
+   "id": "FMA46815",
+   "name": "left zygomaticus minor"
+  },
+  {
+   "id": "FMA46817",
+   "name": "right depressor labii inferioris"
+  },
+  {
+   "id": "FMA46818",
+   "name": "left depressor labii inferioris"
+  },
+  {
+   "id": "FMA46823",
+   "name": "right levator anguli oris"
+  },
+  {
+   "id": "FMA46824",
+   "name": "left levator anguli oris"
+  },
+  {
+   "id": "FMA46826",
+   "name": "right mentalis"
+  },
+  {
+   "id": "FMA46827",
+   "name": "left mentalis"
+  },
+  {
+   "id": "FMA46829",
+   "name": "right depressor anguli oris"
+  },
+  {
+   "id": "FMA46830",
+   "name": "left depressor anguli oris"
+  },
+  {
+   "id": "FMA46835",
+   "name": "right buccinator"
+  },
+  {
+   "id": "FMA46836",
+   "name": "left buccinator"
+  },
+  {
+   "id": "FMA46839",
+   "name": "right risorius"
+  },
+  {
+   "id": "FMA46840",
+   "name": "left risorius"
+  },
+  {
+   "id": "FMA49001",
+   "name": "superficial part of right masseter"
+  },
+  {
+   "id": "FMA49002",
+   "name": "superficial part of left masseter"
+  },
+  {
+   "id": "FMA49004",
+   "name": "deep part of right masseter"
+  },
+  {
+   "id": "FMA49005",
+   "name": "deep part of left masseter"
+  },
+  {
+   "id": "FMA49007",
+   "name": "right temporalis"
+  },
+  {
+   "id": "FMA49008",
+   "name": "left temporalis"
+  },
+  {
+   "id": "FMA55606",
+   "name": "right nasalis"
+  },
+  {
+   "id": "FMA55607",
+   "name": "left nasalis"
+  },
+  {
+   "id": "FMA55608",
+   "name": "right depressor septi nasi"
+  },
+  {
+   "id": "FMA55609",
+   "name": "left depressor septi nasi"
+  },
+  {
+   "id": "FMA55610",
+   "name": "right procerus"
+  },
+  {
+   "id": "FMA55611",
+   "name": "left procerus"
+  }
+ ],
+ "brain": [
+  {
+   "id": "FMA62004",
+   "name": "medulla oblongata"
+  },
+  {
+   "id": "FMA67943",
+   "name": "pons"
+  },
+  {
+   "id": "FMA67944",
+   "name": "cerebellum"
+  },
+  {
+   "id": "BP51",
+   "name": "orbital gyri straight gyrus"
+  },
+  {
+   "id": "FMA61822",
+   "name": "white matter structure of cerebral hemisphere"
+  },
+  {
+   "id": "FMA61993nsn",
+   "name": "midbrain, nsn"
+  },
+  {
+   "id": "FMA72653",
+   "name": "right superior frontal gyrus"
+  },
+  {
+   "id": "FMA72654",
+   "name": "left superior frontal gyrus"
+  },
+  {
+   "id": "FMA72655",
+   "name": "right middle frontal gyrus"
+  },
+  {
+   "id": "FMA72656",
+   "name": "left middle frontal gyrus"
+  },
+  {
+   "id": "FMA72661",
+   "name": "right precentral gyrus"
+  },
+  {
+   "id": "FMA72662",
+   "name": "left precentral gyrus"
+  },
+  {
+   "id": "FMA72665",
+   "name": "right postcentral gyrus"
+  },
+  {
+   "id": "FMA72666",
+   "name": "left postcentral gyrus"
+  },
+  {
+   "id": "FMA72667",
+   "name": "right supramarginal gyrus"
+  },
+  {
+   "id": "FMA72668",
+   "name": "left supramarginal gyrus"
+  },
+  {
+   "id": "FMA72669",
+   "name": "right angular gyrus"
+  },
+  {
+   "id": "FMA72670",
+   "name": "left angular gyrus"
+  },
+  {
+   "id": "FMA72685",
+   "name": "right middle temporal gyrus"
+  },
+  {
+   "id": "FMA72686",
+   "name": "left middle temporal gyrus"
+  },
+  {
+   "id": "FMA72687",
+   "name": "right inferior temporal gyrus"
+  },
+  {
+   "id": "FMA72688",
+   "name": "left inferior temporal gyrus"
+  },
+  {
+   "id": "FMA72689",
+   "name": "right fusiform gyrus"
+  },
+  {
+   "id": "FMA72690",
+   "name": "left fusiform gyrus"
+  },
+  {
+   "id": "FMA72701",
+   "name": "right accessory short gyrus"
+  },
+  {
+   "id": "FMA72702",
+   "name": "left accessory short gyrus"
+  },
+  {
+   "id": "FMA72800",
+   "name": "anterior part of right superior temporal gyrus"
+  },
+  {
+   "id": "FMA72801",
+   "name": "anterior part of left superior temporal gyrus"
+  },
+  {
+   "id": "FMA72804",
+   "name": "posterior part of right superior temporal gyrus"
+  },
+  {
+   "id": "FMA72805",
+   "name": "posterior part of left superior temporal gyrus"
+  },
+  {
+   "id": "FMA72975",
+   "name": "right occipital lobe"
+  },
+  {
+   "id": "FMA72976",
+   "name": "left occipital lobe"
+  },
+  {
+   "id": "FMA72977",
+   "name": "right insula"
+  },
+  {
+   "id": "FMA72978",
+   "name": "left insula"
+  }
+ ],
+ "footR": [
+  {
+   "id": "FMA230986",
+   "name": "middle phalanx of right little toe"
+  },
+  {
+   "id": "FMA24482",
+   "name": "right talus"
+  },
+  {
+   "id": "FMA24497",
+   "name": "right calcaneus"
+  },
+  {
+   "id": "FMA24500",
+   "name": "navicular bone of right foot"
+  },
+  {
+   "id": "FMA24507",
+   "name": "right first metatarsal bone"
+  },
+  {
+   "id": "FMA24509",
+   "name": "right second metatarsal bone"
+  },
+  {
+   "id": "FMA24511",
+   "name": "right third metatarsal bone"
+  },
+  {
+   "id": "FMA24513",
+   "name": "right fourth metatarsal bone"
+  },
+  {
+   "id": "FMA24515",
+   "name": "right fifth metatarsal bone"
+  },
+  {
+   "id": "FMA24521",
+   "name": "right medial cuneiform bone"
+  },
+  {
+   "id": "FMA24523",
+   "name": "right intermediate cuneiform bone"
+  },
+  {
+   "id": "FMA24525",
+   "name": "right lateral cuneiform bone"
+  },
+  {
+   "id": "FMA24528",
+   "name": "right cuboid bone"
+  },
+  {
+   "id": "FMA32634",
+   "name": "proximal phalanx of right second toe"
+  },
+  {
+   "id": "FMA32636",
+   "name": "proximal phalanx of right third toe"
+  },
+  {
+   "id": "FMA32638",
+   "name": "proximal phalanx of right fourth toe"
+  },
+  {
+   "id": "FMA32640",
+   "name": "proximal phalanx of right little toe"
+  },
+  {
+   "id": "FMA32642",
+   "name": "middle phalanx of right second toe"
+  },
+  {
+   "id": "FMA32644",
+   "name": "middle phalanx of right third toe"
+  },
+  {
+   "id": "FMA32646",
+   "name": "middle phalanx of right fourth toe"
+  },
+  {
+   "id": "FMA32650",
+   "name": "distal phalanx of right big toe"
+  },
+  {
+   "id": "FMA32652",
+   "name": "distal phalanx of right second toe"
+  },
+  {
+   "id": "FMA32654",
+   "name": "distal phalanx of right third toe"
+  },
+  {
+   "id": "FMA32656",
+   "name": "distal phalanx of right fourth toe"
+  },
+  {
+   "id": "FMA32658",
+   "name": "distal phalanx of right little toe"
+  },
+  {
+   "id": "FMA43253",
+   "name": "proximal phalanx of right big toe"
+  },
+  {
+   "id": "FMA45097",
+   "name": "sesamoid bone of right foot"
+  }
+ ],
+ "footL": [
+  {
+   "id": "FMA230988",
+   "name": "middle phalanx of left little toe"
+  },
+  {
+   "id": "FMA24483",
+   "name": "left talus"
+  },
+  {
+   "id": "FMA24498",
+   "name": "left calcaneus"
+  },
+  {
+   "id": "FMA24501",
+   "name": "navicular bone of left foot"
+  },
+  {
+   "id": "FMA24508",
+   "name": "left first metatarsal bone"
+  },
+  {
+   "id": "FMA24510",
+   "name": "left second metatarsal bone"
+  },
+  {
+   "id": "FMA24512",
+   "name": "left third metatarsal bone"
+  },
+  {
+   "id": "FMA24514",
+   "name": "left fourth metatarsal bone"
+  },
+  {
+   "id": "FMA24516",
+   "name": "left fifth metatarsal bone"
+  },
+  {
+   "id": "FMA24522",
+   "name": "left medial cuneiform bone"
+  },
+  {
+   "id": "FMA24524",
+   "name": "left intermediate cuneiform bone"
+  },
+  {
+   "id": "FMA24526",
+   "name": "left lateral cuneiform bone"
+  },
+  {
+   "id": "FMA24529",
+   "name": "left cuboid bone"
+  },
+  {
+   "id": "FMA32635",
+   "name": "proximal phalanx of left second toe"
+  },
+  {
+   "id": "FMA32637",
+   "name": "proximal phalanx of left third toe"
+  },
+  {
+   "id": "FMA32639",
+   "name": "proximal phalanx of left fourth toe"
+  },
+  {
+   "id": "FMA32641",
+   "name": "proximal phalanx of left little toe"
+  },
+  {
+   "id": "FMA32643",
+   "name": "middle phalanx of left second toe"
+  },
+  {
+   "id": "FMA32645",
+   "name": "middle phalanx of left third toe"
+  },
+  {
+   "id": "FMA32647",
+   "name": "middle phalanx of left fourth toe"
+  },
+  {
+   "id": "FMA32651",
+   "name": "distal phalanx of left big toe"
+  },
+  {
+   "id": "FMA32653",
+   "name": "distal phalanx of left second toe"
+  },
+  {
+   "id": "FMA32655",
+   "name": "distal phalanx of left third toe"
+  },
+  {
+   "id": "FMA32657",
+   "name": "distal phalanx of left fourth toe"
+  },
+  {
+   "id": "FMA32659",
+   "name": "distal phalanx of left little toe"
+  },
+  {
+   "id": "FMA43254",
+   "name": "proximal phalanx of left big toe"
+  },
+  {
+   "id": "FMA45098",
+   "name": "sesamoid bone of left foot"
+  }
+ ],
+ "humerusR": [
+  {
+   "id": "FMA23130",
+   "name": "right humerus"
+  }
+ ],
+ "humerusL": [
+  {
+   "id": "FMA23131",
+   "name": "left humerus"
+  }
+ ],
+ "forearmR": [
+  {
+   "id": "FMA23464",
+   "name": "right radius"
+  },
+  {
+   "id": "FMA23467",
+   "name": "right ulna"
+  }
+ ],
+ "forearmL": [
+  {
+   "id": "FMA23465",
+   "name": "left radius"
+  },
+  {
+   "id": "FMA23468",
+   "name": "left ulna"
+  }
+ ],
+ "carpalsR": [
+  {
+   "id": "FMA23725",
+   "name": "right trapezoid"
+  },
+  {
+   "id": "FMA24435",
+   "name": "right scaphoid"
+  },
+  {
+   "id": "FMA24437",
+   "name": "right lunate"
+  },
+  {
+   "id": "FMA24439",
+   "name": "right triquetral"
+  },
+  {
+   "id": "FMA24441",
+   "name": "right pisiform"
+  },
+  {
+   "id": "FMA24443",
+   "name": "right trapezium"
+  },
+  {
+   "id": "FMA24446",
+   "name": "right capitate"
+  },
+  {
+   "id": "FMA24448",
+   "name": "right hamate"
+  }
+ ],
+ "ph11L": [
+  {
+   "id": "FMA23938",
+   "name": "middle phalanx of left index finger"
+  }
+ ],
+ "ph21L": [
+  {
+   "id": "FMA23940",
+   "name": "middle phalanx of left middle finger"
+  }
+ ],
+ "ph31L": [
+  {
+   "id": "FMA23942",
+   "name": "middle phalanx of left ring finger"
+  }
+ ],
+ "ph41L": [
+  {
+   "id": "FMA23944",
+   "name": "middle phalanx of left little finger"
+  }
+ ],
+ "ph02L": [
+  {
+   "id": "FMA23951",
+   "name": "distal phalanx of left thumb"
+  }
+ ],
+ "ph12L": [
+  {
+   "id": "FMA23953",
+   "name": "distal phalanx of left index finger"
+  }
+ ],
+ "ph22L": [
+  {
+   "id": "FMA23955",
+   "name": "distal phalanx of left middle finger"
+  }
+ ],
+ "ph32L": [
+  {
+   "id": "FMA23957",
+   "name": "distal phalanx of left ring finger"
+  }
+ ],
+ "ph42L": [
+  {
+   "id": "FMA23959",
+   "name": "distal phalanx of left little finger"
+  }
+ ],
+ "carpalsL": [
+  {
+   "id": "FMA24436",
+   "name": "left scaphoid"
+  },
+  {
+   "id": "FMA24438",
+   "name": "left lunate"
+  },
+  {
+   "id": "FMA24440",
+   "name": "left triquetral"
+  },
+  {
+   "id": "FMA24442",
+   "name": "left pisiform"
+  },
+  {
+   "id": "FMA24444",
+   "name": "left trapezium"
+  },
+  {
+   "id": "FMA24445",
+   "name": "left trapezoid"
+  },
+  {
+   "id": "FMA24447",
+   "name": "left capitate"
+  },
+  {
+   "id": "FMA24449",
+   "name": "left hamate"
+  }
+ ],
+ "ph00R": [
+  {
+   "id": "FMA24450",
+   "name": "proximal phalanx of right thumb"
+  }
+ ],
+ "ph10R": [
+  {
+   "id": "FMA24451",
+   "name": "proximal phalanx of right index finger"
+  }
+ ],
+ "ph20R": [
+  {
+   "id": "FMA24452",
+   "name": "proximal phalanx of right middle finger"
+  }
+ ],
+ "ph30R": [
+  {
+   "id": "FMA24453",
+   "name": "proximal phalanx of right ring finger"
+  }
+ ],
+ "ph40R": [
+  {
+   "id": "FMA24454",
+   "name": "proximal phalanx of right little finger"
+  }
+ ],
+ "ph11R": [
+  {
+   "id": "FMA24455",
+   "name": "middle phalanx of right index finger"
+  }
+ ],
+ "ph21R": [
+  {
+   "id": "FMA24456",
+   "name": "middle phalanx of right middle finger"
+  }
+ ],
+ "ph31R": [
+  {
+   "id": "FMA24457",
+   "name": "middle phalanx of right ring finger"
+  }
+ ],
+ "ph41R": [
+  {
+   "id": "FMA24458",
+   "name": "middle phalanx of right little finger"
+  }
+ ],
+ "ph02R": [
+  {
+   "id": "FMA24459",
+   "name": "distal phalanx of right thumb"
+  }
+ ],
+ "ph12R": [
+  {
+   "id": "FMA24460",
+   "name": "distal phalanx of right index finger"
+  }
+ ],
+ "ph22R": [
+  {
+   "id": "FMA24461",
+   "name": "distal phalanx of right middle finger"
+  }
+ ],
+ "ph32R": [
+  {
+   "id": "FMA24462",
+   "name": "distal phalanx of right ring finger"
+  }
+ ],
+ "ph42R": [
+  {
+   "id": "FMA24463",
+   "name": "distal phalanx of right little finger"
+  }
+ ],
+ "mc0R": [
+  {
+   "id": "FMA24464",
+   "name": "right first metacarpal bone"
+  }
+ ],
+ "mc0L": [
+  {
+   "id": "FMA24465",
+   "name": "left first metacarpal bone"
+  }
+ ],
+ "mc1R": [
+  {
+   "id": "FMA24466",
+   "name": "right second metacarpal bone"
+  }
+ ],
+ "mc1L": [
+  {
+   "id": "FMA24467",
+   "name": "left second metacarpal bone"
+  }
+ ],
+ "mc2R": [
+  {
+   "id": "FMA24468",
+   "name": "right third metacarpal bone"
+  }
+ ],
+ "mc2L": [
+  {
+   "id": "FMA24469",
+   "name": "left third metacarpal bone"
+  }
+ ],
+ "mc3R": [
+  {
+   "id": "FMA24470",
+   "name": "right fourth metacarpal bone"
+  }
+ ],
+ "mc3L": [
+  {
+   "id": "FMA24471",
+   "name": "left fourth metacarpal bone"
+  }
+ ],
+ "mc4R": [
+  {
+   "id": "FMA24472",
+   "name": "right fifth metacarpal bone"
+  }
+ ],
+ "mc4L": [
+  {
+   "id": "FMA24473",
+   "name": "left fifth metacarpal bone"
+  }
+ ],
+ "femurR": [
+  {
+   "id": "FMA24474",
+   "name": "right femur"
+  },
+  {
+   "id": "FMA24486",
+   "name": "right patella"
+  }
+ ],
+ "femurL": [
+  {
+   "id": "FMA24475",
+   "name": "left femur"
+  },
+  {
+   "id": "FMA24487",
+   "name": "left patella"
+  }
+ ],
+ "shinR": [
+  {
+   "id": "FMA24477",
+   "name": "right tibia"
+  },
+  {
+   "id": "FMA24480",
+   "name": "right fibula"
+  }
+ ],
+ "shinL": [
+  {
+   "id": "FMA24478",
+   "name": "left tibia"
+  },
+  {
+   "id": "FMA24481",
+   "name": "left fibula"
+  }
+ ],
+ "ph00L": [
+  {
+   "id": "FMA65470",
+   "name": "proximal phalanx of left thumb"
+  }
+ ],
+ "ph40L": [
+  {
+   "id": "FMA66791",
+   "name": "proximal phalanx of left little finger"
+  }
+ ],
+ "ph20L": [
+  {
+   "id": "FMA71908",
+   "name": "proximal phalanx of left middle finger"
+  }
+ ],
+ "ph10L": [
+  {
+   "id": "FMA71915",
+   "name": "proximal phalanx of left index finger"
+  }
+ ],
+ "ph30L": [
+  {
+   "id": "FMA71916",
+   "name": "proximal phalanx of left ring finger"
+  }
+ ]
+}

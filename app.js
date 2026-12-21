@@ -1,0 +1,274 @@
+import * as THREE from './vendor/three.module.js';
+import { FilesetResolver, HolisticLandmarker } from './vendor/mediapipe/vision_bundle.mjs';
+import { segmentMatrix, basisMatrix } from './fit.js';
+
+const $ = (id) => document.getElementById(id);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const status = (t) => { $('status').textContent = t; $('status').hidden = !t; };
+
+// ---------- settings (kept between visits) ----------
+const DEFAULTS = {
+  skull: true, brain: true, muscle: true, chest: true, arms: true, legs: true, hands: true,
+  boneOpacity: 0.8, brainOpacity: 1, muscleOpacity: 0.55, dim: 0.35,
+  headW: 1, headH: 1, headD: 1, bodyW: 1,
+};
+const S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('xray-settings') || '{}') };
+const save = () => localStorage.setItem('xray-settings', JSON.stringify(S));
+
+// ---------- scene ----------
+const canvas = $('overlay');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(0.3, 0.6, 1); scene.add(sun);
+let camera, W = 0, H = 0;
+
+function resize(w, h) { // scene units are video pixels: x right, y up (0 at the top edge), z toward the viewer
+  W = w; H = h;
+  renderer.setSize(w, h, false);
+  camera = new THREE.OrthographicCamera(0, w, 0, -h, 1, 20000);
+  camera.position.z = 10000;
+}
+
+const mat = (color, key) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, transparent: true, opacity: S[key] });
+const MATS = { bone: mat(0xeee6d2, 'boneOpacity'), brain: mat(0xe79aa6, 'brainOpacity'), muscle: mat(0xb23a35, 'muscleOpacity') };
+const ORDER = { brain: 1, bone: 2, muscle: 3 }; // inside first, so see-through layers show what is under them
+
+const mesh = {}; // group name -> THREE.Mesh
+let refs;
+async function loadAnatomy() {
+  const [info, bin] = await Promise.all([
+    fetch('models/anatomy.json').then((r) => r.json()),
+    fetch('models/anatomy.bin').then((r) => r.arrayBuffer()),
+  ]);
+  refs = Object.fromEntries(Object.entries(info.refs).map(([k, v]) => [k, Array.isArray(v) ? V(...v) : v]));
+  for (const g of info.groups) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bin, g.v[0], g.v[1]), 3));
+    geo.setIndex(new THREE.BufferAttribute(new Uint32Array(bin, g.i[0], g.i[1]), 1));
+    geo.computeVertexNormals();
+    const kind = g.layer === 'brain' || g.layer === 'muscle' ? g.layer : 'bone';
+    const m = new THREE.Mesh(geo, MATS[kind]);
+    m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; m.renderOrder = ORDER[kind];
+    m.userData = { layer: g.layer, A: g.A && V(...g.A), B: g.B && V(...g.B) };
+    scene.add(mesh[g.name] = m);
+  }
+  $('credit').textContent = 'Anatomy models: ' + info.credit;
+}
+
+// ---------- tracking ----------
+let tracker;
+async function loadTracker() {
+  const files = await FilesetResolver.forVisionTasks('vendor/mediapipe/wasm');
+  const make = (delegate) => HolisticLandmarker.createFromOptions(files, {
+    baseOptions: { modelAssetPath: 'models/holistic_landmarker.task', delegate },
+    runningMode: 'VIDEO', outputFaceBlendshapes: true,
+  });
+  tracker = await make('GPU').catch(() => make('CPU')); // some phones have no usable GPU path
+}
+
+const smoothed = {};
+function track(key, list, alpha) { // landmarks -> smoothed scene points (null when not seen)
+  if (!list || !list.length) { delete smoothed[key]; return null; }
+  const now = list.map((l) => Object.assign(V(l.x * W, -l.y * H, -l.z * W), { vis: l.visibility ?? 1 }));
+  const old = smoothed[key];
+  if (old) now.forEach((p, i) => { const vis = p.vis; p.lerpVectors(old[i], p, alpha); p.vis = vis; });
+  return smoothed[key] = now;
+}
+
+// ---------- placing the anatomy ----------
+const FRONT = V(0, 0, 1), UP = V(0, 1, 0);
+const SKIN = 1.1;          // tracked face width is skin to skin; the skull is narrower
+let faceRatio = null;      // this person's face height / width, learned while they look straight ahead
+
+function show(name, matrix) {
+  const m = mesh[name];
+  m.visible = !!matrix && S[m.userData.layer];
+  if (m.visible) m.matrix.copy(matrix);
+}
+function bone(name, P, Q, hintW, hintM = FRONT, opts) {
+  const { A, B } = mesh[name].userData;
+  show(name, P && Q && P.distanceTo(Q) > 1 ? segmentMatrix(A, B, hintM, P, Q, hintW, opts) : null);
+}
+
+const HEAD = ['skull', 'jaw', 'brain', 'muscle', 'neck'];
+const isHandBone = (n) => /^(carpals|mc|ph)/.test(n);
+
+// Rib cage (hung from the shoulders) and pelvis with lower spine (set on the hips).
+function placeTorso(p) {
+  if (!p || !seen(p, 11, 12)) { show('ribcage', null); show('pelvis', null); return null; }
+  const sMid = p[11].clone().add(p[12]).multiplyScalar(0.5);
+  const mS = refs.shoulderL.clone().add(refs.shoulderR).multiplyScalar(0.5);
+  const mH = refs.hipL.clone().add(refs.hipR).multiplyScalar(0.5);
+  const X = p[11].clone().sub(p[12]).divideScalar(refs.shoulderL.x - refs.shoulderR.x).multiplyScalar(S.bodyW);
+  const hMid = p[23].clone().add(p[24]).multiplyScalar(0.5);
+  // The tracker guesses hips that are out of frame, and guesses them too high: ignore a torso too short to be real.
+  const hips = seen(p, 23, 24) && sMid.distanceTo(hMid) > 1.3 * p[11].distanceTo(p[12]);
+  const Y = hips ? sMid.clone().sub(hMid).divideScalar(mS.y - mH.y)
+    // hips out of frame (desk webcam): assume an upright torso of average proportions
+    : UP.clone().addScaledVector(X, -UP.dot(X) / X.lengthSq()).setLength(X.length());
+  const depth = (x) => V().crossVectors(x, Y).setLength(Math.sqrt(x.length() * Y.length()));
+  const ribcage = basisMatrix(X, Y, depth(X), mS, sMid);
+  show('ribcage', ribcage);
+  if (hips) { // same spine line as the rib cage, but as wide as this person's hips
+    const hX = p[23].clone().sub(p[24]).divideScalar(refs.hipL.x - refs.hipR.x);
+    show('pelvis', basisMatrix(hX, Y, depth(hX), mH, hMid));
+  } else show('pelvis', null);
+  return { ribcage, fwd: depth(X).normalize(), scale: Y.length() }; // scale = video pixels per mm of this body
+}
+
+function placeHead(f, jawOpen, torso) {
+  if (!f) { HEAD.forEach((n) => show(n, null)); return; }
+  const X = f[454].clone().sub(f[234]); const width = X.length(); X.normalize();
+  const Y = f[10].clone().sub(f[152]); Y.addScaledVector(X, -Y.dot(X)).normalize();
+  const Z = V().crossVectors(X, Y);
+
+  // Fit to this head: width from cheek to cheek, height from between the eyes to the upper lip.
+  const modelRatio = (refs.nasion.y - refs.incisor.y) / (refs.faceWidth * SKIN);
+  if (Z.z > 0.92 && jawOpen < 0.08) {
+    const r = f[168].clone().sub(f[13]).dot(Y) / width;
+    faceRatio = faceRatio === null ? r : faceRatio + (r - faceRatio) * 0.03;
+  }
+  const sx = width / (refs.faceWidth * SKIN);
+  const sy = sx * (faceRatio ?? modelRatio) / modelRatio;
+
+  const at = f[168].clone().addScaledVector(Z, -6 * sx); // bone sits a few mm under the skin
+  const M = basisMatrix(X.clone().multiplyScalar(sx * S.headW), Y.clone().multiplyScalar(sy * S.headH),
+    Z.clone().multiplyScalar(sx * S.headD), refs.nasion, at);
+
+  if (torso) { // face and body depths are tracked separately: set the head at the depth of the neck's base
+    const base = mesh.neck.userData.B.clone().applyMatrix4(torso.ribcage);
+    const top = mesh.neck.userData.A.clone().applyMatrix4(M);
+    M.elements[14] += base.z - top.z; top.z = base.z;
+    bone('neck', top, base, Z.clone().add(torso.fwd));
+  } else show('neck', null);
+
+  show('skull', M); show('brain', M); show('muscle', M);
+  const h = refs.jawHinge;
+  show('jaw', M.clone().multiply(new THREE.Matrix4().makeTranslation(h.x, h.y, h.z))
+    .multiply(new THREE.Matrix4().makeRotationX(jawOpen * 0.5))
+    .multiply(new THREE.Matrix4().makeTranslation(-h.x, -h.y, -h.z)));
+}
+
+const seen = (p, ...ids) => ids.every((i) => p[i].vis > 0.5);
+
+function placeLimbs(p, torso) {
+  const names = Object.keys(mesh).filter((n) => /^(humerus|forearm|femur|shin|foot)/.test(n));
+  if (!torso) { names.forEach((n) => show(n, null)); return; }
+  for (const [s, o] of [['L', 0], ['R', 1]]) {
+    const j = (i) => p[i + o];
+    const ok = (...ids) => seen(p, ...ids.map((i) => i + o));
+    const cap = { maxThick: torso.scale * 1.1 };
+    bone('humerus' + s, ok(13) && j(11), j(13), torso.fwd, FRONT, cap);
+    bone('forearm' + s, ok(13, 15) && j(13), j(15), palm[s] || FRONT, FRONT, cap);
+    bone('femur' + s, ok(23, 25) && j(23), j(25), torso.fwd, FRONT, cap);
+    bone('shin' + s, ok(25, 27) && j(25), j(27), torso.fwd, FRONT, cap);
+    // A foot seen from the front is too foreshortened to measure: size it from the body instead.
+    bone('foot' + s, ok(27, 29, 31) && j(29), j(31), j(25).clone().sub(j(27)), UP, { fixed: torso.scale });
+  }
+}
+
+const palm = {}; // side -> direction the palm faces, when that hand is tracked
+function placeHand(s, h, wrist) {
+  const names = Object.keys(mesh).filter((n) => isHandBone(n) && n.endsWith(s));
+  if (!h) { delete palm[s]; names.forEach((n) => show(n, null)); return; }
+  if (wrist) h = h.map((q) => q.clone().setZ(q.z - h[0].z + wrist.z)); // hand depth is only known relative to its wrist
+  const n = V().crossVectors(h[5].clone().sub(h[0]), h[17].clone().sub(h[0])).normalize();
+  if (s === 'L') n.negate();
+  palm[s] = n;
+  const mix = (a, b, t) => h[a].clone().lerp(h[b], t);
+  bone('carpals' + s, mix(0, 9, 0.18), h[9], n);
+  bone('mc0' + s, h[1], h[2], n); bone('ph00' + s, h[2], h[3], n); bone('ph02' + s, h[3], h[4], n);
+  for (let i = 1; i < 5; i++) {
+    const k = i * 4 + 1; // this finger's knuckle
+    bone(`mc${i}${s}`, mix(0, k, 0.36), h[k], n);
+    for (let seg = 0; seg < 3; seg++) bone(`ph${i}${seg}${s}`, h[k + seg], h[k + seg + 1], n);
+  }
+}
+
+// ---------- camera and main loop ----------
+const video = $('video');
+const testImage = new URLSearchParams(location.search).get('img'); // ?img=photo.jpg tests without a camera
+let source = video, facing = 'user', lastTime = -1;
+
+async function startCamera() {
+  video.srcObject?.getTracks().forEach((t) => t.stop());
+  video.srcObject = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
+  });
+  await video.play();
+  $('stage').classList.toggle('mirror', facing === 'user');
+}
+
+function frame() {
+  requestAnimationFrame(frame);
+  const w = source.videoWidth || source.naturalWidth, h = source.videoHeight || source.naturalHeight;
+  if (!w) return;
+  if (w !== W || h !== H) resize(w, h);
+  const t = testImage ? performance.now() : video.currentTime;
+  if (t === lastTime) return;
+  lastTime = t;
+  const r = tracker.detectForVideo(source, performance.now());
+  const pose = track('pose', r.poseLandmarks[0], 0.5);
+  const jaw = r.faceBlendshapes[0]?.categories.find((c) => c.categoryName === 'jawOpen')?.score ?? 0;
+  const face = track('face', r.faceLandmarks[0], 0.7);
+  const torso = placeTorso(pose);
+  placeHead(face, jaw, torso);
+  placeHand('L', track('handL', r.leftHandLandmarks[0], 0.6), pose?.[15]);
+  placeHand('R', track('handR', r.rightHandLandmarks[0], 0.6), pose?.[16]);
+  placeLimbs(pose, torso);
+  renderer.render(scene, camera);
+  status(pose || face ? '' : 'Step into view of the camera');
+}
+
+// ---------- controls ----------
+function bindControls() {
+  for (const el of document.querySelectorAll('[data-key]')) {
+    const key = el.dataset.key, box = el.type === 'checkbox';
+    if (box) el.checked = S[key]; else el.value = S[key];
+    el.addEventListener('input', () => {
+      S[key] = box ? el.checked : +el.value;
+      save(); applySettings();
+    });
+  }
+  $('reset').onclick = () => { Object.assign(S, DEFAULTS); faceRatio = null; save(); location.reload(); };
+  $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCamera().catch(fail); };
+  $('toggle').onclick = () => { const p = $('panel'); p.hidden = !p.hidden; $('toggle').setAttribute('aria-expanded', !p.hidden); };
+  $('snap').onclick = snapshot;
+  applySettings();
+}
+function applySettings() {
+  MATS.bone.opacity = S.boneOpacity; MATS.brain.opacity = S.brainOpacity; MATS.muscle.opacity = S.muscleOpacity;
+  $('dim').style.opacity = S.dim;
+}
+function snapshot() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  if ($('stage').classList.contains('mirror')) { g.translate(W, 0); g.scale(-1, 1); }
+  g.drawImage(source, 0, 0, W, H);
+  g.fillStyle = `rgba(0,8,16,${S.dim})`; g.fillRect(0, 0, W, H);
+  renderer.render(scene, camera); g.drawImage(canvas, 0, 0, W, H); // render right before reading the WebGL canvas
+  const a = document.createElement('a');
+  a.download = 'xray-mirror.png'; a.href = c.toDataURL('image/png'); a.click();
+}
+
+const fail = (e) => status(e.name === 'NotAllowedError' ? 'Camera access was refused. Allow the camera for this page and reload.'
+  : e.name === 'NotFoundError' ? 'No camera found on this device.' : 'Could not start: ' + e.message);
+
+async function main() {
+  bindControls();
+  status('Loading anatomy and tracking…');
+  await Promise.all([loadAnatomy(), loadTracker()]);
+  if (testImage) {
+    source = $('photo'); source.src = testImage; source.hidden = false; video.hidden = true;
+    await source.decode();
+  } else {
+    status('Starting camera…');
+    await startCamera();
+  }
+  status('');
+  frame();
+}
+main().catch(fail);
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { FilesetResolver, HolisticLandmarker } from './vendor/mediapipe/vision_bundle.mjs';
+import { FilesetResolver, HolisticLandmarker, FaceLandmarker, HandLandmarker, PoseLandmarker } from './vendor/mediapipe/vision_bundle.mjs';
 import { segmentMatrix, basisMatrix } from './fit.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,6 +9,7 @@ const status = (t) => { $('status').textContent = t; $('status').hidden = !t; };
 // ---------- settings (kept between visits) ----------
 const DEFAULTS = {
   skull: true, brain: true, muscle: true, chest: true, arms: true, legs: true, hands: true,
+  fast: /Android|iPhone|iPad/.test(navigator.userAgent), // phones are too slow for the one big tracking model
   vessel: true, heart: true, labels: true, xray: true, lens: true, lensSize: 0.3,
   boneOpacity: 0.8, brainOpacity: 1, muscleOpacity: 0.3, vesselOpacity: 1, dim: 0.55,
   headW: 1, headH: 1, headD: 1, bodyW: 1,
@@ -72,15 +73,37 @@ async function loadAnatomy() {
 }
 
 // ---------- tracking ----------
+const HAND_SIDE = { Left: 'left', Right: 'right' }; // checked against the big model on the test photo: the labels agree
 let tracker, delegate = 'GPU', ticks = 0;
-setInterval(() => { $('perf').textContent = tracker ? ` · tracking ${ticks}/s (${delegate})` : ''; ticks = 0; }, 1000);
+setInterval(() => { $('perf').textContent = tracker ? ` · tracking ${ticks}/s (${delegate}${S.fast ? ', fast' : ''})` : ''; ticks = 0; }, 1000);
 async function loadTracker() {
   const files = await FilesetResolver.forVisionTasks('vendor/mediapipe/wasm');
-  const make = (delegate) => HolisticLandmarker.createFromOptions(files, {
-    baseOptions: { modelAssetPath: 'models/holistic_landmarker.task', delegate },
-    runningMode: 'VIDEO', outputFaceBlendshapes: true,
-  });
-  tracker = await make('GPU').catch(() => { delegate = 'CPU'; return make('CPU'); }); // some phones have no usable GPU path
+  const make = (Task, model, extra) => {
+    const on = (d) => Task.createFromOptions(files, { baseOptions: { modelAssetPath: `models/${model}.task`, delegate: d }, runningMode: 'VIDEO', ...extra });
+    return on('GPU').catch(() => { delegate = 'CPU'; return on('CPU'); }); // some phones have no usable GPU path
+  };
+  if (!S.fast) {
+    const all = await make(HolisticLandmarker, 'holistic_landmarker', { outputFaceBlendshapes: true });
+    tracker = (src, t) => all.detectForVideo(src, t);
+    return;
+  }
+  // Fast mode: three small trackers instead of the one big one. The face runs every frame; hands and body take turns.
+  const [face, hands, body] = await Promise.all([
+    make(FaceLandmarker, 'face_landmarker', { outputFaceBlendshapes: true }),
+    make(HandLandmarker, 'hand_landmarker', { numHands: 2 }),
+    make(PoseLandmarker, 'pose_landmarker_lite'),
+  ]);
+  const kept = { poseLandmarks: [], leftHandLandmarks: [], rightHandLandmarks: [] };
+  let turn = 0;
+  tracker = (src, t) => {
+    const f = face.detectForVideo(src, t);
+    if (turn++ % 2) {
+      const h = hands.detectForVideo(src, t);
+      kept.leftHandLandmarks = []; kept.rightHandLandmarks = [];
+      h.landmarks.forEach((l, i) => { kept[HAND_SIDE[h.handedness[i][0].categoryName] + 'HandLandmarks'] = [l]; });
+    } else kept.poseLandmarks = body.detectForVideo(src, t).landmarks;
+    return { ...kept, faceLandmarks: f.faceLandmarks, faceBlendshapes: f.faceBlendshapes };
+  }; // some phones have no usable GPU path
 }
 
 const smoothed = {};
@@ -240,7 +263,7 @@ function frame() {
   const t = testImage ? performance.now() : video.currentTime;
   if (t === lastTime) return;
   lastTime = t;
-  const r = tracker.detectForVideo(source, performance.now()); ticks++;
+  const r = tracker(source, performance.now()); ticks++;
   let pose = track('pose', r.poseLandmarks[0]);
   const jaw = r.faceBlendshapes[0]?.categories.find((c) => c.categoryName === 'jawOpen')?.score ?? 0;
   const face = track('face', r.faceLandmarks[0]);
@@ -322,6 +345,7 @@ function bindControls() {
     el.addEventListener('input', () => {
       S[key] = box ? el.checked : +el.value;
       save(); applySettings();
+      if (key === 'fast') location.reload(); // a different set of tracking models has to be loaded
     });
   }
   $('reset').onclick = () => { Object.assign(S, DEFAULTS); faceRatio = null; save(); location.reload(); };

@@ -2,7 +2,7 @@
 // everything else tries the network first so updates show up, and falls back to cache when offline.
 const CACHE = 'xray-mirror-v1'; // bump when vendor/ or the .task file changes
 const SHELL = ['./', 'index.html', 'app.js', 'fit.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
-  'models/anatomy.json', 'models/anatomy.bin', 'models/holistic_landmarker.task',
+  'models/anatomy.json', 'models/anatomy.bin', // tracking models are cached when first used: which ones depends on the device
   'vendor/three.module.js', 'vendor/three.core.js', 'vendor/mediapipe/vision_bundle.mjs',
   'vendor/mediapipe/wasm/vision_wasm_internal.js', 'vendor/mediapipe/wasm/vision_wasm_internal.wasm'];
 const STATIC = /\/vendor\/|\.task$/;

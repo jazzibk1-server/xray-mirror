@@ -25,11 +25,11 @@ const up = {}, nm = {};
 for (const [a, an, b] of fs.readFileSync('part_of.txt', 'utf8').split(/\r?\n/).slice(1).map((l) => l.split('\t'))) { (up[b] ||= []).push(a); nm[a] = an; }
 const isMuscle = (id, seen = new Set()) => (up[id] || []).some((p) => !seen.has(p) &&
   (seen.add(p), /muscular system|musculature|set of muscles/.test(nm[p]) || isMuscle(p, seen)));
-const ORGAN = /coronary|cardiac|ventric|papillary|mesenteric|gastric|hepatic|splenic|celiac|pulmonary|renal/; // vessels of organs the app does not draw
+const ORGAN = /ventric|papillary|mesenteric|gastric|hepatic|splenic|celiac|pulmonary|renal/; // vessels of organs the app does not draw
 const taken = new Set(Object.values(pick).flat().map((p) => p.id));
 for (const [id, name] of parts) {
   if (taken.has(id) || ORGAN.test(name)) continue;
-  const k = /\b(vein|vena cava)\b/.test(name) ? 'softVein' : /\b(artery|aorta)\b/.test(name) ? 'softArtery' : isMuscle(id) ? 'softMuscle' : null;
+  const k = name === 'wall of heart' ? 'softHeart' : /\b(veins?|vena cava|coronary sinus)\b/.test(name) ? 'softVein' : /\b(artery|aorta)\b/.test(name) ? 'softArtery' : isMuscle(id) ? 'softMuscle' : null;
   if (k) (pick[k] ||= []).push({ id, name });
 }
 

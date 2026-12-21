@@ -153,13 +153,13 @@ function addSoft(mat, layer, m, who) { // with `who`, all of it goes with that b
     }
   }
 }
-for (const [mat, layer, parts, budget] of [['muscle', 'muscle', pick.softMuscle, 280000], ['vein', 'vessel', pick.softVein, 14000], ['artery', 'vessel', pick.softArtery, 16000]]) {
+for (const [mat, layer, parts, budget, who] of [['heart', 'heart', pick.softHeart, 12000, 'ribcage'], ['muscle', 'muscle', pick.softMuscle, 280000], ['vein', 'vessel', pick.softVein, 14000], ['artery', 'vessel', pick.softArtery, 16000]]) {
   const size = (p) => (fs.statSync(`raw/${p.id}.stl`).size - 84) / 50;
   const total = parts.reduce((s, p) => s + size(p), 0);
   for (const p of parts) {
     const m = shrink(readStl(p.id), Math.max(150, budget * size(p) / total));
     partVerts[p.name] = verts(m.pos);
-    addSoft(mat, layer, m);
+    addSoft(mat, layer, m, who);
   }
   console.log(mat, parts.length, 'parts');
 }
@@ -203,7 +203,7 @@ for (const [text, re] of LABELS) {
   const name = Object.keys(partVerts).find((n) => re.test(n));
   if (!name) { console.warn('no part for label:', text); continue; }
   const at = mean(partVerts[name]), g = groupOf[name];
-  labels.push(g.startsWith('soft') ? { text, group: nearestBone(...at), layer: g === 'softMuscle' ? 'muscle' : 'vessel', at }
+  labels.push(g.startsWith('soft') ? { text, group: nearestBone(...at), layer: { softMuscle: 'muscle', softHeart: 'heart' }[g] || 'vessel', at }
     : { text, group: g, layer: G[g].layer, at });
 }
 

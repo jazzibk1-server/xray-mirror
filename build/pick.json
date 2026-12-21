@@ -3065,6 +3065,18 @@
    "name": "ascending aorta"
   },
   {
+   "id": "FMA3818",
+   "name": "marginal branch of right coronary artery"
+  },
+  {
+   "id": "FMA76994",
+   "name": "right posterolateral branch of right coronary artery"
+  },
+  {
+   "id": "FMA3895",
+   "name": "circumflex branch of left coronary artery"
+  },
+  {
    "id": "FMA3768",
    "name": "arch of aorta"
   },
@@ -3097,6 +3109,10 @@
    "name": "left internal iliac artery"
   },
   {
+   "id": "FMA3802",
+   "name": "trunk of right coronary artery"
+  },
+  {
    "id": "FMA3932nsn",
    "name": "brachiocephalic artery, nsn"
   },
@@ -3113,11 +3129,31 @@
    "name": "left common carotid artery"
   },
   {
+   "id": "FMA4685",
+   "name": "stem of left coronary artery"
+  },
+  {
    "id": "FMA4694",
    "name": "left subclavian artery"
   }
  ],
  "softVein": [
+  {
+   "id": "FMA4706",
+   "name": "coronary sinus"
+  },
+  {
+   "id": "FMA4707",
+   "name": "great cardiac vein"
+  },
+  {
+   "id": "FMA4713",
+   "name": "middle cardiac vein"
+  },
+  {
+   "id": "FMA71567",
+   "name": "set of anterior cardiac veins"
+  },
   {
    "id": "FMA4720",
    "name": "superior vena cava"
@@ -3173,6 +3209,12 @@
   {
    "id": "FMA4763",
    "name": "left subclavian vein"
+  }
+ ],
+ "softHeart": [
+  {
+   "id": "FMA7274",
+   "name": "wall of heart"
   }
  ]
 }

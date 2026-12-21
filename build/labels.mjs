@@ -47,6 +47,7 @@ export const LABELS = [
   ['Calf muscle (gastrocnemius)', /^medial head of left gastrocnemius$/],
   ['Shin muscle (tibialis anterior)', /^right tibialis anterior$/],
   ['Heel bone (calcaneus)', /^left calcaneus$/],
+  ['Heart', /^wall of heart$/],
   ['Aorta', /^arch of aorta$/],
   ['Main vein (vena cava)', /^inferior vena cava$/],
   ['Carotid artery', /^left common carotid artery$/],

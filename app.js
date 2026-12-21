@@ -9,7 +9,7 @@ const status = (t) => { $('status').textContent = t; $('status').hidden = !t; };
 // ---------- settings (kept between visits) ----------
 const DEFAULTS = {
   skull: true, brain: true, muscle: true, chest: true, arms: true, legs: true, hands: true,
-  vessel: true, labels: true, xray: true,
+  vessel: true, heart: true, labels: true, xray: true, lens: true, lensSize: 0.3,
   boneOpacity: 0.8, brainOpacity: 1, muscleOpacity: 0.3, vesselOpacity: 1, dim: 0.55,
   headW: 1, headH: 1, headD: 1, bodyW: 1,
 };
@@ -32,8 +32,8 @@ function resize(w, h) { // scene units are video pixels: x right, y up (0 at the
 }
 
 // Two looks per material: solid, and an X-ray glow that is brightest where a surface turns away from the viewer.
-const COLORS = { bone: [0xeee6d2, 0xbfe6ff], brain: [0xe79aa6, 0xff9ab5], muscle: [0xb23a35, 0xff5a4a], vein: [0x2f5fd0, 0x4f8cff], artery: [0xc81e1e, 0xff4040] };
-const OPACITY = { bone: 'boneOpacity', brain: 'brainOpacity', muscle: 'muscleOpacity', vein: 'vesselOpacity', artery: 'vesselOpacity' };
+const COLORS = { bone: [0xeee6d2, 0xbfe6ff], brain: [0xe79aa6, 0xff9ab5], muscle: [0xb23a35, 0xff5a4a], vein: [0x2f5fd0, 0x4f8cff], artery: [0xc81e1e, 0xff4040], heart: [0x9c1f2e, 0xff2e55] };
+const OPACITY = { bone: 'boneOpacity', brain: 'brainOpacity', muscle: 'muscleOpacity', vein: 'vesselOpacity', artery: 'vesselOpacity', heart: 'vesselOpacity' };
 const SOLID = {}, XRAY = {};
 for (const [k, [solid, glow]] of Object.entries(COLORS)) {
   SOLID[k] = new THREE.MeshStandardMaterial({ color: solid, roughness: 0.65, transparent: true });
@@ -44,7 +44,7 @@ for (const [k, [solid, glow]] of Object.entries(COLORS)) {
     transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
   });
 }
-const ORDER = { brain: 1, bone: 2, muscle: 3, vein: 4, artery: 4 }; // inside first, so see-through layers show what is under them
+const ORDER = { brain: 1, heart: 1, bone: 2, muscle: 3, vein: 4, artery: 4 }; // inside first, so see-through layers show what is under them
 
 const mesh = {}; // group name -> THREE.Mesh
 const soft = []; // muscles and vessels that ride on a bone
@@ -68,26 +68,37 @@ async function loadAnatomy() {
     if (g.parent) soft.push(m);
   }
   labels = info.labels.map((l) => ({ ...l, at: V(...l.at) }));
-  $('credit').textContent = 'Anatomy models: ' + info.credit;
+  $('credit').prepend('Anatomy models: ' + info.credit);
 }
 
 // ---------- tracking ----------
-let tracker;
+let tracker, delegate = 'GPU', ticks = 0;
+setInterval(() => { $('perf').textContent = tracker ? ` · tracking ${ticks}/s (${delegate})` : ''; ticks = 0; }, 1000);
 async function loadTracker() {
   const files = await FilesetResolver.forVisionTasks('vendor/mediapipe/wasm');
   const make = (delegate) => HolisticLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetPath: 'models/holistic_landmarker.task', delegate },
     runningMode: 'VIDEO', outputFaceBlendshapes: true,
   });
-  tracker = await make('GPU').catch(() => make('CPU')); // some phones have no usable GPU path
+  tracker = await make('GPU').catch(() => { delegate = 'CPU'; return make('CPU'); }); // some phones have no usable GPU path
 }
 
 const smoothed = {};
-function track(key, list, alpha) { // landmarks -> smoothed scene points (null when not seen)
+// Landmarks -> smoothed scene points (null when not seen). One-euro filter: heavy smoothing while a point is
+// still, so it does not shake, and almost none while it moves fast, so it does not lag. Works at any frame rate.
+function track(key, list) {
   if (!list || !list.length) { delete smoothed[key]; return null; }
-  const now = list.map((l) => Object.assign(V(l.x * W, -l.y * H, -l.z * W), { vis: l.visibility ?? 1 }));
-  const old = smoothed[key];
-  if (old) now.forEach((p, i) => { const vis = p.vis; p.lerpVectors(old[i], p, alpha); p.vis = vis; });
+  const t = performance.now() / 1000, old = smoothed[key], dt = old ? Math.max(1e-3, t - old.t) : 0;
+  const alpha = (cutoffHz) => 1 / (1 + 1 / (2 * Math.PI * cutoffHz * dt));
+  const now = list.map((l, i) => {
+    const p = Object.assign(V(l.x * W, -l.y * H, -l.z * W), { vis: l.visibility ?? 1, vel: V() });
+    if (!old) return p;
+    const o = old[i];
+    p.vel.copy(p).sub(o).divideScalar(dt).setZ(0).lerp(o.vel, 1 - alpha(1));
+    const a = alpha(1 + 25 * p.vel.length() / W); // speed in picture widths per second
+    return p.set(o.x + (p.x - o.x) * a, o.y + (p.y - o.y) * a, o.z + (p.z - o.z) * a * 0.4); // depth is the noisiest
+  });
+  now.t = t;
   return smoothed[key] = now;
 }
 
@@ -166,7 +177,8 @@ function placeHead(f, jawOpen, torso) {
     .multiply(new THREE.Matrix4().makeTranslation(-h.x, -h.y, -h.z)));
 }
 
-const seen = (p, ...ids) => ids.every((i) => p[i].vis > 0.5);
+// A joint counts only if the tracker is confident and it is inside the picture: joints guessed beyond the edge are unreliable.
+const seen = (p, ...ids) => ids.every((i) => p[i].vis > 0.5 && p[i].x > -0.15 * W && p[i].x < 1.15 * W && p[i].y < 0.15 * H && p[i].y > -1.15 * H);
 
 function placeLimbs(p, torso) {
   const names = Object.keys(mesh).filter((n) => /^(humerus|forearm|femur|shin|foot)/.test(n));
@@ -224,14 +236,14 @@ function frame() {
   const t = testImage ? performance.now() : video.currentTime;
   if (t === lastTime) return;
   lastTime = t;
-  const r = tracker.detectForVideo(source, performance.now());
-  const pose = track('pose', r.poseLandmarks[0], 0.5);
+  const r = tracker.detectForVideo(source, performance.now()); ticks++;
+  const pose = track('pose', r.poseLandmarks[0]);
   const jaw = r.faceBlendshapes[0]?.categories.find((c) => c.categoryName === 'jawOpen')?.score ?? 0;
-  const face = track('face', r.faceLandmarks[0], 0.7);
+  const face = track('face', r.faceLandmarks[0]);
   const torso = placeTorso(pose);
   placeHead(face, jaw, torso);
-  placeHand('L', track('handL', r.leftHandLandmarks[0], 0.6), pose?.[15]);
-  placeHand('R', track('handR', r.rightHandLandmarks[0], 0.6), pose?.[16]);
+  placeHand('L', track('handL', r.leftHandLandmarks[0]), pose?.[15]);
+  placeHand('R', track('handR', r.rightHandLandmarks[0]), pose?.[16]);
   placeLimbs(pose, torso);
   for (const m of soft) {
     const p = mesh[m.userData.parent];
@@ -243,12 +255,26 @@ function frame() {
   const cw = Math.round(lc.clientWidth * dpr), ch = Math.round(lc.clientHeight * dpr);
   if (lc.width !== cw || lc.height !== ch) { lc.width = cw; lc.height = ch; }
   const g = lc.getContext('2d'), k = Math.min(cw / W, ch / H); // the picture is fitted inside the view, not cropped
+  const ox = (cw - W * k) / 2, oy = (ch - H * k) / 2;
   g.clearRect(0, 0, cw, ch);
-  if (S.labels) drawLabels(g, k, (cw - W * k) / 2, (ch - H * k) / 2, 12 * dpr, cw);
+  // Round lens: the X-ray shows only inside a circle that follows a hand (it waits where the hand was last seen).
+  const hand = smoothed.handR || smoothed.handL;
+  if (hand) lensAt = hand[9].clone();
+  lensAt ||= V(W / 2, -H / 2, 0); lensR = S.lensSize * H;
+  canvas.style.clipPath = $('dim').style.clipPath = S.lens // the stage is mirrored as a whole, so this stays in unmirrored picture space
+    ? `circle(${lensR * k / dpr}px at ${(ox + lensAt.x * k) / dpr}px ${(oy - lensAt.y * k) / dpr}px)` : '';
+  if (S.lens) {
+    const mirror = $('stage').classList.contains('mirror');
+    g.lineWidth = 2 * dpr; g.strokeStyle = '#6fd3ff'; g.shadowColor = '#6fd3ff'; g.shadowBlur = 12 * dpr;
+    g.beginPath(); g.arc(ox + (mirror ? W - lensAt.x : lensAt.x) * k, oy - lensAt.y * k, lensR * k, 0, 7); g.stroke();
+    g.shadowBlur = 0;
+  }
+  if (S.labels) drawLabels(g, k, ox, oy, 12 * dpr, cw);
   status(pose || face ? '' : 'Step into view of the camera');
 }
 
 // ---------- name labels ----------
+let lensAt = null, lensR = 0; // lens centre and radius, in scene units
 function drawLabels(g, k, ox, oy, px, width) { // k = canvas pixels per video pixel, (ox, oy) = where the picture starts
   const mirror = $('stage').classList.contains('mirror');
   const pts = [];
@@ -256,6 +282,7 @@ function drawLabels(g, k, ox, oy, px, width) { // k = canvas pixels per video pi
     const m = mesh[l.group];
     if (!m.userData.placed || !S[l.layer]) continue;
     const p = l.at.clone().applyMatrix4(m.matrix);
+    if (S.lens && Math.hypot(p.x - lensAt.x, p.y - lensAt.y) > lensR) continue;
     pts.push({ text: l.text, x: ox + (mirror ? W - p.x : p.x) * k, y: oy - p.y * k });
   }
   if (!pts.length) return;
@@ -306,9 +333,11 @@ function snapshot() {
   const g = c.getContext('2d');
   if ($('stage').classList.contains('mirror')) { g.translate(W, 0); g.scale(-1, 1); }
   g.drawImage(source, 0, 0, W, H);
+  g.save();
+  if (S.lens && lensAt) { g.beginPath(); g.arc(lensAt.x, -lensAt.y, lensR, 0, 7); g.strokeStyle = '#6fd3ff'; g.lineWidth = 2; g.stroke(); g.clip(); }
   g.fillStyle = `rgba(0,8,16,${S.dim})`; g.fillRect(0, 0, W, H);
   renderer.render(scene, camera); g.drawImage(canvas, 0, 0, W, H); // render right before reading the WebGL canvas
-  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.restore(); // drops the lens clip and the mirroring, so the names read normally
   if (S.labels) drawLabels(g, 1, 0, 0, Math.max(11, H / 45), W);
   const a = document.createElement('a');
   a.download = 'xray-mirror.png'; a.href = c.toDataURL('image/png'); a.click();

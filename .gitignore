@@ -2,3 +2,4 @@ build/raw/
 build/node_modules/
 build/tree.json
 test/
+build/part_of.txt

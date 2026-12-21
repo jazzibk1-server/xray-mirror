@@ -9,7 +9,8 @@ const status = (t) => { $('status').textContent = t; $('status').hidden = !t; };
 // ---------- settings (kept between visits) ----------
 const DEFAULTS = {
   skull: true, brain: true, muscle: true, chest: true, arms: true, legs: true, hands: true,
-  boneOpacity: 0.8, brainOpacity: 1, muscleOpacity: 0.55, dim: 0.35,
+  vessel: true, labels: true, xray: true,
+  boneOpacity: 0.8, brainOpacity: 1, muscleOpacity: 0.3, vesselOpacity: 1, dim: 0.55,
   headW: 1, headH: 1, headD: 1, bodyW: 1,
 };
 const S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('xray-settings') || '{}') };
@@ -30,12 +31,24 @@ function resize(w, h) { // scene units are video pixels: x right, y up (0 at the
   camera.position.z = 10000;
 }
 
-const mat = (color, key) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, transparent: true, opacity: S[key] });
-const MATS = { bone: mat(0xeee6d2, 'boneOpacity'), brain: mat(0xe79aa6, 'brainOpacity'), muscle: mat(0xb23a35, 'muscleOpacity') };
-const ORDER = { brain: 1, bone: 2, muscle: 3 }; // inside first, so see-through layers show what is under them
+// Two looks per material: solid, and an X-ray glow that is brightest where a surface turns away from the viewer.
+const COLORS = { bone: [0xeee6d2, 0xbfe6ff], brain: [0xe79aa6, 0xff9ab5], muscle: [0xb23a35, 0xff5a4a], vein: [0x2f5fd0, 0x4f8cff], artery: [0xc81e1e, 0xff4040] };
+const OPACITY = { bone: 'boneOpacity', brain: 'brainOpacity', muscle: 'muscleOpacity', vein: 'vesselOpacity', artery: 'vesselOpacity' };
+const SOLID = {}, XRAY = {};
+for (const [k, [solid, glow]] of Object.entries(COLORS)) {
+  SOLID[k] = new THREE.MeshStandardMaterial({ color: solid, roughness: 0.65, transparent: true });
+  XRAY[k] = new THREE.ShaderMaterial({
+    uniforms: { color: { value: new THREE.Color(glow) }, opacity: { value: 1 } },
+    vertexShader: 'varying vec3 vN; void main() { vN = normalMatrix * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 color; uniform float opacity; varying vec3 vN; void main() { float rim = 1.0 - abs(normalize(vN).z); gl_FragColor = vec4(color, opacity * (0.03 + 0.97 * pow(rim, 2.4))); }',
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  });
+}
+const ORDER = { brain: 1, bone: 2, muscle: 3, vein: 4, artery: 4 }; // inside first, so see-through layers show what is under them
 
 const mesh = {}; // group name -> THREE.Mesh
-let refs;
+const soft = []; // muscles and vessels that ride on a bone
+let refs, labels = [];
 async function loadAnatomy() {
   const [info, bin] = await Promise.all([
     fetch('models/anatomy.json').then((r) => r.json()),
@@ -47,12 +60,14 @@ async function loadAnatomy() {
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(bin, g.v[0], g.v[1]), 3));
     geo.setIndex(new THREE.BufferAttribute(new Uint32Array(bin, g.i[0], g.i[1]), 1));
     geo.computeVertexNormals();
-    const kind = g.layer === 'brain' || g.layer === 'muscle' ? g.layer : 'bone';
-    const m = new THREE.Mesh(geo, MATS[kind]);
+    const kind = g.mat || (g.layer === 'brain' || g.layer === 'muscle' ? g.layer : 'bone');
+    const m = new THREE.Mesh(geo, (S.xray ? XRAY : SOLID)[kind]);
     m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; m.renderOrder = ORDER[kind];
-    m.userData = { layer: g.layer, A: g.A && V(...g.A), B: g.B && V(...g.B) };
+    m.userData = { layer: g.layer, kind, parent: g.parent, A: g.A && V(...g.A), B: g.B && V(...g.B) };
     scene.add(mesh[g.name] = m);
+    if (g.parent) soft.push(m);
   }
+  labels = info.labels.map((l) => ({ ...l, at: V(...l.at) }));
   $('credit').textContent = 'Anatomy models: ' + info.credit;
 }
 
@@ -83,8 +98,9 @@ let faceRatio = null;      // this person's face height / width, learned while t
 
 function show(name, matrix) {
   const m = mesh[name];
+  m.userData.placed = !!matrix; // soft tissue and labels follow a bone even when the bone itself is switched off
+  if (matrix) m.matrix.copy(matrix);
   m.visible = !!matrix && S[m.userData.layer];
-  if (m.visible) m.matrix.copy(matrix);
 }
 function bone(name, P, Q, hintW, hintM = FRONT, opts) {
   const { A, B } = mesh[name].userData;
@@ -217,8 +233,51 @@ function frame() {
   placeHand('L', track('handL', r.leftHandLandmarks[0], 0.6), pose?.[15]);
   placeHand('R', track('handR', r.rightHandLandmarks[0], 0.6), pose?.[16]);
   placeLimbs(pose, torso);
+  for (const m of soft) {
+    const p = mesh[m.userData.parent];
+    m.visible = !!p.userData.placed && S[m.userData.layer];
+    if (m.visible) m.matrix.copy(p.matrix);
+  }
   renderer.render(scene, camera);
+  const lc = $('labels'), dpr = devicePixelRatio || 1;
+  const cw = Math.round(lc.clientWidth * dpr), ch = Math.round(lc.clientHeight * dpr);
+  if (lc.width !== cw || lc.height !== ch) { lc.width = cw; lc.height = ch; }
+  const g = lc.getContext('2d'), k = Math.min(cw / W, ch / H); // the picture is fitted inside the view, not cropped
+  g.clearRect(0, 0, cw, ch);
+  if (S.labels) drawLabels(g, k, (cw - W * k) / 2, (ch - H * k) / 2, 12 * dpr, cw);
   status(pose || face ? '' : 'Step into view of the camera');
+}
+
+// ---------- name labels ----------
+function drawLabels(g, k, ox, oy, px, width) { // k = canvas pixels per video pixel, (ox, oy) = where the picture starts
+  const mirror = $('stage').classList.contains('mirror');
+  const pts = [];
+  for (const l of labels) {
+    const m = mesh[l.group];
+    if (!m.userData.placed || !S[l.layer]) continue;
+    const p = l.at.clone().applyMatrix4(m.matrix);
+    pts.push({ text: l.text, x: ox + (mirror ? W - p.x : p.x) * k, y: oy - p.y * k });
+  }
+  if (!pts.length) return;
+  const mid = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+  g.font = `${px}px system-ui, "Segoe UI", Roboto, sans-serif`; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  for (const left of [true, false]) { // one column of names each side of the body, pointers running to the parts
+    const col = pts.filter((p) => (p.x < mid) === left).sort((a, b) => a.y - b.y);
+    if (!col.length) continue;
+    const room = Math.max(...col.map((p) => g.measureText(p.text).width)) + px;
+    const edge = left ? Math.max(room, Math.min(...col.map((p) => p.x)) - 3 * px) : Math.min(width - room, Math.max(...col.map((p) => p.x)) + 3 * px);
+    let y = -Infinity;
+    for (const p of col) {
+      y = Math.max(p.y, y + px * 1.3);
+      g.lineWidth = Math.max(1, px / 12); g.strokeStyle = '#6fd3ffb0';
+      g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(edge, y); g.stroke();
+      g.fillStyle = '#6fd3ff'; g.beginPath(); g.arc(p.x, p.y, px / 6, 0, 7); g.fill();
+      g.textAlign = left ? 'right' : 'left';
+      const tx = edge + (left ? -px / 3 : px / 3);
+      g.lineWidth = px / 4; g.strokeStyle = '#05090d'; g.strokeText(p.text, tx, y);
+      g.fillStyle = '#dff3ff'; g.fillText(p.text, tx, y);
+    }
+  }
 }
 
 // ---------- controls ----------
@@ -238,7 +297,8 @@ function bindControls() {
   applySettings();
 }
 function applySettings() {
-  MATS.bone.opacity = S.boneOpacity; MATS.brain.opacity = S.brainOpacity; MATS.muscle.opacity = S.muscleOpacity;
+  for (const k in SOLID) SOLID[k].opacity = XRAY[k].uniforms.opacity.value = S[OPACITY[k]];
+  for (const m of Object.values(mesh)) m.material = (S.xray ? XRAY : SOLID)[m.userData.kind];
   $('dim').style.opacity = S.dim;
 }
 function snapshot() {
@@ -248,6 +308,8 @@ function snapshot() {
   g.drawImage(source, 0, 0, W, H);
   g.fillStyle = `rgba(0,8,16,${S.dim})`; g.fillRect(0, 0, W, H);
   renderer.render(scene, camera); g.drawImage(canvas, 0, 0, W, H); // render right before reading the WebGL canvas
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (S.labels) drawLabels(g, 1, 0, 0, Math.max(11, H / 45), W);
   const a = document.createElement('a');
   a.download = 'xray-mirror.png'; a.href = c.toDataURL('image/png'); a.click();
 }

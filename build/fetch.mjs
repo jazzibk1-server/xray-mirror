@@ -18,7 +18,22 @@ for (const [id, name] of parts) {
   const g = GROUPS.find((g) => g.test(name));
   if (g) (pick[g.name] ||= []).push({ id, name });
 }
-const missing = GROUPS.filter((g) => !pick[g.name]).map((g) => g.name);
+
+// Soft tissue that follows the bones: every muscle not already in a group, and the large vessels of the trunk and neck.
+await get(DATA + 'conventional_part_of.txt', 'part_of.txt');
+const up = {}, nm = {};
+for (const [a, an, b] of fs.readFileSync('part_of.txt', 'utf8').split(/\r?\n/).slice(1).map((l) => l.split('\t'))) { (up[b] ||= []).push(a); nm[a] = an; }
+const isMuscle = (id, seen = new Set()) => (up[id] || []).some((p) => !seen.has(p) &&
+  (seen.add(p), /muscular system|musculature|set of muscles/.test(nm[p]) || isMuscle(p, seen)));
+const ORGAN = /coronary|cardiac|ventric|papillary|mesenteric|gastric|hepatic|splenic|celiac|pulmonary|renal/; // vessels of organs the app does not draw
+const taken = new Set(Object.values(pick).flat().map((p) => p.id));
+for (const [id, name] of parts) {
+  if (taken.has(id) || ORGAN.test(name)) continue;
+  const k = /\b(vein|vena cava)\b/.test(name) ? 'softVein' : /\b(artery|aorta)\b/.test(name) ? 'softArtery' : isMuscle(id) ? 'softMuscle' : null;
+  if (k) (pick[k] ||= []).push({ id, name });
+}
+
+const missing =GROUPS.filter((g) => !pick[g.name]).map((g) => g.name);
 if (missing.length) throw new Error('groups with no parts: ' + missing.join(', '));
 fs.writeFileSync('pick.json', JSON.stringify(pick, null, 1));
 

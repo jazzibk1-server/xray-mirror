@@ -321,6 +321,7 @@ function bindControls() {
   $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCamera().catch(fail); };
   $('toggle').onclick = () => { const p = $('panel'); p.hidden = !p.hidden; $('toggle').setAttribute('aria-expanded', !p.hidden); };
   $('snap').onclick = snapshot;
+  if (innerWidth < 700) $('toggle').click(); // on a phone the controls would take half the screen: start with the picture full size
   applySettings();
 }
 function applySettings() {

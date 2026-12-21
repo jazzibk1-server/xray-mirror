@@ -241,9 +241,12 @@ function frame() {
   if (t === lastTime) return;
   lastTime = t;
   const r = tracker.detectForVideo(source, performance.now()); ticks++;
-  const pose = track('pose', r.poseLandmarks[0]);
+  let pose = track('pose', r.poseLandmarks[0]);
   const jaw = r.faceBlendshapes[0]?.categories.find((c) => c.categoryName === 'jawOpen')?.score ?? 0;
   const face = track('face', r.faceLandmarks[0]);
+  // Up close (a selfie, a hand near the lens) the body tracker sometimes invents a tiny body: when a face is
+  // tracked, believe a body only if its shoulders are wider than that face and sit below it.
+  if (pose && face && !(pose[11].distanceTo(pose[12]) > 1.3 * face[454].distanceTo(face[234]) && (pose[11].y + pose[12].y) / 2 < face[168].y)) pose = null;
   const torso = placeTorso(pose);
   placeHead(face, jaw, torso);
   placeHand('L', track('handL', r.leftHandLandmarks[0]), pose?.[15]);

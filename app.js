@@ -87,8 +87,12 @@ const smoothed = {};
 // Landmarks -> smoothed scene points (null when not seen). One-euro filter: heavy smoothing while a point is
 // still, so it does not shake, and almost none while it moves fast, so it does not lag. Works at any frame rate.
 function track(key, list) {
-  if (!list || !list.length) { delete smoothed[key]; return null; }
-  const t = performance.now() / 1000, old = smoothed[key], dt = old ? Math.max(1e-3, t - old.t) : 0;
+  const t = performance.now() / 1000, old = smoothed[key];
+  if (!list || !list.length) { // the tracker loses a hand or face for a frame now and then: hold the last one briefly instead of blinking
+    if (old && t - old.t < 0.5) return old;
+    delete smoothed[key]; return null;
+  }
+  const dt = old ? Math.max(1e-3, t - old.t) : 0;
   const alpha = (cutoffHz) => 1 / (1 + 1 / (2 * Math.PI * cutoffHz * dt));
   const now = list.map((l, i) => {
     const p = Object.assign(V(l.x * W, -l.y * H, -l.z * W), { vis: l.visibility ?? 1, vel: V() });
@@ -321,6 +325,7 @@ function bindControls() {
   $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCamera().catch(fail); };
   $('toggle').onclick = () => { const p = $('panel'); p.hidden = !p.hidden; $('toggle').setAttribute('aria-expanded', !p.hidden); };
   $('snap').onclick = snapshot;
+  $('lensBtn').onclick = () => document.querySelector('[data-key=lens]').click();
   if (innerWidth < 700) $('toggle').click(); // on a phone the controls would take half the screen: start with the picture full size
   applySettings();
 }
@@ -328,6 +333,7 @@ function applySettings() {
   for (const k in SOLID) SOLID[k].opacity = XRAY[k].uniforms.opacity.value = S[OPACITY[k]];
   for (const m of Object.values(mesh)) m.material = (S.xray ? XRAY : SOLID)[m.userData.kind];
   $('dim').style.opacity = S.dim;
+  $('lensBtn').setAttribute('aria-pressed', S.lens);
 }
 function snapshot() {
   const c = document.createElement('canvas'); c.width = W; c.height = H;

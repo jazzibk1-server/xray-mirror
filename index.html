@@ -20,7 +20,9 @@
   #dim { background: #000810; pointer-events: none; }
   #status { position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%); margin: 0;
     padding: 10px 16px; background: #05090dcc; border: 1px solid var(--line); border-radius: 8px; text-align: center; max-width: 90vw; }
-  #bar { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 10px; display: flex; gap: 8px; }
+  #bar { position: fixed; top: max(10px, env(safe-area-inset-top)); right: 10px; left: 10px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; pointer-events: none; }
+  #bar button { pointer-events: auto; }
+  button[aria-pressed=true] { border-color: var(--glow); color: var(--glow); }
   button { font: inherit; color: var(--ink); background: #0b1720d9; border: 1px solid var(--line);
     border-radius: 8px; padding: 9px 13px; min-height: 40px; cursor: pointer; }
   button:hover { border-color: var(--glow); }
@@ -52,6 +54,7 @@
 <p id="status" role="status">Loading…</p>
 
 <div id="bar">
+  <button id="lensBtn" aria-pressed="true">Lens</button>
   <button id="snap">Snapshot</button>
   <button id="flip">Flip camera</button>
   <button id="toggle" aria-expanded="true" aria-controls="panel">Controls</button>
